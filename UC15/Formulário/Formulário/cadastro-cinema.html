@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CineVerso • Cadastro</title>
+<style>
+  :root{
+    --bg:#0b0710;
+    --card:#150e1f;
+    --card2:#1d1429;
+    --red:#e50914;
+    --gold:#f5c518;
+    --text:#f4eefc;
+    --muted:#9a8fb0;
+    --ok:#2ecc71;
+    --err:#ff4d5e;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    min-height:100vh;
+    font-family:"Segoe UI",system-ui,sans-serif;
+    background:radial-gradient(circle at 20% 10%,#2a0f3d 0,transparent 45%),
+               radial-gradient(circle at 85% 90%,#3d0f1a 0,transparent 45%),var(--bg);
+    color:var(--text);
+    display:flex;align-items:center;justify-content:center;
+    padding:24px 16px;
+    overflow-x:hidden;
+  }
+
+  /* ---------- fundo animado: feixe de projetor + partículas ---------- */
+  .beam{
+    position:fixed;top:-10%;left:50%;width:140vmax;height:140vmax;
+    transform:translateX(-50%);
+    background:conic-gradient(from 180deg at 50% 0%,transparent 160deg,rgba(255,255,255,.05) 175deg,transparent 190deg);
+    animation:sway 9s ease-in-out infinite alternate;pointer-events:none;
+  }
+  @keyframes sway{from{transform:translateX(-50%) rotate(-6deg)}to{transform:translateX(-50%) rotate(6deg)}}
+  .particle{
+    position:fixed;bottom:-30px;font-size:22px;opacity:.15;pointer-events:none;
+    animation:rise linear infinite;
+  }
+  @keyframes rise{to{transform:translateY(-115vh) rotate(360deg)}}
+
+  /* ---------- cortinas de abertura ---------- */
+  .curtain{position:fixed;top:0;width:50%;height:100%;z-index:50;
+    background:repeating-linear-gradient(90deg,#7a0a14 0 24px,#a30e1c 24px 48px);
+    box-shadow:inset 0 0 60px rgba(0,0,0,.6);
+    transition:transform 1.6s cubic-bezier(.77,0,.18,1) .3s;}
+  .curtain.left{left:0}
+  .curtain.right{right:0}
+  body.loaded .curtain.left{transform:translateX(-101%)}
+  body.loaded .curtain.right{transform:translateX(101%)}
+
+  /* ---------- cartão ---------- */
+  .wrap{width:100%;max-width:560px;position:relative;z-index:2;
+    animation:pop .9s cubic-bezier(.2,1.2,.3,1) 1.4s both}
+  @keyframes pop{from{opacity:0;transform:translateY(40px) scale(.94)}to{opacity:1;transform:none}}
+
+  .card{
+    background:linear-gradient(160deg,var(--card),var(--card2));
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:22px;
+    box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(229,9,20,.12);
+    overflow:hidden;position:relative;
+  }
+  /* fita de filme decorativa */
+  .film{height:22px;background:#000;position:relative;overflow:hidden}
+  .film::before{
+    content:"";position:absolute;inset:5px 0;
+    background:repeating-linear-gradient(90deg,var(--bg) 0 14px,transparent 14px 28px);
+    animation:filmMove 1.2s linear infinite;border-radius:3px;
+  }
+  @keyframes filmMove{to{transform:translateX(-28px)}}
+
+  header{padding:28px 32px 6px;text-align:center}
+  .logo{font-size:30px;font-weight:800;letter-spacing:1px}
+  .logo span{color:var(--red)}
+  .logo i{display:inline-block;font-style:normal;animation:spin 6s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  header p{color:var(--muted);margin-top:6px;font-size:14px}
+
+  /* ---------- progresso ---------- */
+  .steps{display:flex;align-items:center;justify-content:center;gap:0;padding:20px 32px 6px}
+  .dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+    background:#2a2038;color:var(--muted);font-weight:700;font-size:14px;
+    transition:.4s;flex:none}
+  .dot.active{background:var(--red);color:#fff;box-shadow:0 0 0 6px rgba(229,9,20,.2);transform:scale(1.1)}
+  .dot.done{background:var(--ok);color:#fff}
+  .bar{flex:1;height:4px;background:#2a2038;border-radius:4px;overflow:hidden;margin:0 6px}
+  .bar b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .5s}
+
+  form{padding:10px 32px 30px;position:relative}
+  .step{display:none;animation:slideIn .5s ease both}
+  .step.active{display:block}
+  .step.back{animation-name:slideBack}
+  @keyframes slideIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+  @keyframes slideBack{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+  h2{font-size:18px;margin:14px 0 4px}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:18px}
+
+  /* ---------- campos com label flutuante ---------- */
+  .field{position:relative;margin-bottom:18px}
+  .field input,.field select{
+    width:100%;padding:20px 44px 8px 14px;font-size:15px;color:var(--text);
+    background:#0f0918;border:1.5px solid #30254a;border-radius:var(--radius);
+    outline:none;transition:.25s;appearance:none;-webkit-appearance:none;
+  }
+  .field label{
+    position:absolute;left:14px;top:16px;color:var(--muted);font-size:15px;
+    pointer-events:none;transition:.2s;transform-origin:left;
+  }
+  .field input:focus,.field select:focus{border-color:var(--red);box-shadow:0 0 0 4px rgba(229,9,20,.15)}
+  .field input:focus+label,
+  .field input:not(:placeholder-shown)+label,
+  .field select:valid+label{transform:translateY(-11px) scale(.78);color:var(--gold)}
+  .field .icon{position:absolute;right:14px;top:15px;font-size:16px;opacity:0;transition:.3s}
+  .field.valid input{border-color:var(--ok)}
+  .field.valid .icon.ok{opacity:1;animation:bounce .5s}
+  .field.invalid input,.field.invalid select{border-color:var(--err);animation:shake .4s}
+  .field.invalid .icon.bad{opacity:1}
+  .msg{font-size:12px;color:var(--err);margin-top:5px;min-height:0;max-height:0;overflow:hidden;opacity:0;transition:.3s}
+  .field.invalid .msg{max-height:30px;opacity:1}
+  @keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+  @keyframes bounce{0%{transform:scale(0)}60%{transform:scale(1.4)}100%{transform:scale(1)}}
+  .eye{position:absolute;right:14px;top:14px;background:none;border:0;cursor:pointer;font-size:18px;opacity:.8}
+
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:480px){.row{grid-template-columns:1fr}header,form,.steps{padding-left:20px;padding-right:20px}}
+
+  /* ---------- gêneros (chips) ---------- */
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+  .chip{position:relative}
+  .chip input{position:absolute;opacity:0}
+  .chip span{
+    display:inline-block;padding:9px 16px;border-radius:999px;cursor:pointer;
+    background:#0f0918;border:1.5px solid #30254a;font-size:14px;user-select:none;
+    transition:.25s;
+  }
+  .chip span:hover{transform:translateY(-3px) rotate(-2deg);border-color:var(--gold)}
+  .chip input:checked+span{
+    background:linear-gradient(135deg,var(--red),#a30e1c);border-color:transparent;
+    box-shadow:0 6px 18px rgba(229,9,20,.4);transform:scale(1.06);
+  }
+  .chip input:focus-visible+span{outline:2px solid var(--gold)}
+  .counter{font-size:12px;color:var(--muted);margin:-10px 0 18px}
+  .counter.err{color:var(--err)}
+
+  /* ---------- estrelas ---------- */
+  .stars-wrap{margin-bottom:20px}
+  .stars-wrap p{font-size:13px;color:var(--muted);margin-bottom:6px}
+  .stars{display:inline-flex;flex-direction:row-reverse;gap:4px}
+  .stars input{display:none}
+  .stars label{font-size:32px;color:#3a2f52;cursor:pointer;transition:.2s}
+  .stars label:hover,.stars label:hover~label,.stars input:checked~label{color:var(--gold);transform:scale(1.15)}
+  .stars input:checked~label{text-shadow:0 0 14px rgba(245,197,24,.6)}
+  .rate-text{margin-left:12px;color:var(--gold);font-size:14px;vertical-align:middle}
+
+  /* ---------- força da senha ---------- */
+  .strength{height:6px;background:#2a2038;border-radius:6px;overflow:hidden;margin:-8px 0 6px}
+  .strength b{display:block;height:100%;width:0;transition:.4s;border-radius:6px}
+  .strength-label{font-size:12px;color:var(--muted);margin-bottom:16px}
+
+  /* ---------- switch ---------- */
+  .switch{display:flex;align-items:center;gap:12px;margin:10px 0;cursor:pointer;font-size:14px}
+  .switch input{display:none}
+  .track{width:46px;height:26px;background:#30254a;border-radius:20px;position:relative;transition:.3s;flex:none}
+  .track::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.3s}
+  .switch input:checked+.track{background:var(--red)}
+  .switch input:checked+.track::after{transform:translateX(20px)}
+  .terms.invalid .track{box-shadow:0 0 0 2px var(--err);animation:shake .4s}
+  a{color:var(--gold)}
+
+  /* ---------- botões ---------- */
+  .actions{display:flex;gap:12px;margin-top:24px}
+  button.btn{
+    flex:1;padding:14px;border:0;border-radius:var(--radius);font-size:15px;font-weight:700;
+    cursor:pointer;color:#fff;position:relative;overflow:hidden;transition:.25s;
+  }
+  .btn.primary{background:linear-gradient(135deg,var(--red),#b20710);box-shadow:0 10px 26px rgba(229,9,20,.35)}
+  .btn.primary:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(229,9,20,.5)}
+  .btn.primary:active{transform:scale(.97)}
+  .btn.ghost{background:#241a35;flex:.6}
+  .btn.ghost:hover{background:#30254a}
+  .btn::after{ /* brilho que passa */
+    content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);
+    transform:skewX(-20deg);
+  }
+  .btn.primary:hover::after{animation:shine .8s}
+  @keyframes shine{to{left:130%}}
+
+  /* ---------- sucesso / ingresso ---------- */
+  .success{display:none;padding:34px 32px 40px;text-align:center}
+  .success.show{display:block;animation:slideIn .6s both}
+  .ticket{
+    margin:20px auto;max-width:360px;background:linear-gradient(135deg,var(--gold),#e0a800);
+    color:#2a1b00;border-radius:16px;padding:22px 20px;position:relative;
+    animation:drop 1s cubic-bezier(.2,1.4,.4,1) both .2s;
+    font-weight:700;
+  }
+  .ticket::before,.ticket::after{
+    content:"";position:absolute;top:50%;width:26px;height:26px;border-radius:50%;
+    background:var(--card);transform:translateY(-50%);
+  }
+  .ticket::before{left:-13px}.ticket::after{right:-13px}
+  .ticket small{display:block;letter-spacing:3px;font-size:11px;opacity:.7}
+  .ticket h3{font-size:22px;margin:6px 0}
+  .ticket .dash{border-top:2px dashed rgba(42,27,0,.4);margin:12px 0}
+  .ticket .genres{font-size:13px;font-weight:600}
+  @keyframes drop{from{opacity:0;transform:translateY(-120px) rotate(-12deg)}to{opacity:1;transform:none}}
+  .check{width:80px;height:80px;margin:0 auto}
+  .check circle{stroke:var(--ok);stroke-width:4;fill:none;stroke-dasharray:240;stroke-dashoffset:240;animation:draw .8s forwards}
+  .check path{stroke:var(--ok);stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:draw .5s .7s forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+
+  .confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:60;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+
+<div class="beam"></div>
+<div class="curtain left"></div>
+<div class="curtain right"></div>
+
+<div class="wrap">
+  <div class="card">
+    <div class="film"></div>
+
+    <header>
+      <div class="logo"><i>🎞️</i> Cine<span>Verso</span></div>
+      <p>Crie sua conta e entre no mundo do cinema</p>
+    </header>
+
+    <div class="steps" id="steps">
+      <div class="dot active">1</div><div class="bar"><b></b></div>
+      <div class="dot">2</div><div class="bar"><b></b></div>
+      <div class="dot">3</div>
+    </div>
+
+    <form id="form" novalidate>
+      <!-- PASSO 1 -->
+      <section class="step active">
+        <h2>🎟️ Quem é você?</h2>
+        <p class="sub">Conte um pouco sobre você para começarmos.</p>
+
+        <div class="field">
+          <input type="text" id="nome" placeholder=" " autocomplete="name" required>
+          <label for="nome">Nome completo</label>
+          <span class="icon ok">✅</span><span class="icon bad">⚠️</span>
+          <div class="msg">Informe seu nome e sobrenome.</div>
+        </div>
+
+        <div class="field">
+          <input type="email" id="email" placeholder=" " autocomplete="email" required>
+          <label for="email">E-mail</label>
+          <span class="icon ok">✅</span><span class="icon bad">⚠️</span>
+          <div class="msg">Digite um e-mail válido.</div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <input type="date" id="nasc" placeholder=" " required max="">
+            <label for="nasc">Nascimento</label>
+            <span class="icon ok">✅</span><span class="icon bad">⚠️</span>
+            <div class="msg">Informe uma data válida (mín. 12 anos).</div>
+          </div>
+          <div class="field">
+            <input type="tel" id="tel" placeholder=" " maxlength="15" autocomplete="tel">
+            <label for="tel">Celular (opcional)</label>
+            <span class="icon ok">✅</span><span class="icon bad">⚠️</span>
+            <div class="msg">Use o formato (11) 99999-9999.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PASSO 2 -->
+      <section class="step">
+        <h2>🍿 Seu gosto cinematográfico</h2>
+        <p class="sub">Escolha de 1 a 5 gêneros favoritos.</p>
+
+        <div class="chips" id="chips">
+          <label class="chip"><input type="checkbox" name="g" value="Ação"><span>💥 Ação</span></label>
+          <label class="chip"><input type="checkbox" name="g" value="Comédia"><span>😂 Comédia</span></label>
+          <label class="chip"><input type="checkbox" name="g" value="Drama"><span>🎭 Drama</span></label>
+          <label class="chip"><input type="checkbox" name="g" value="Terror"><span>👻 Terror</span></label>
+          <label class="chip"><input type="checkbox" name="g" value="Ficção Científica"><span>🚀 Ficção</span></label>
+          <label class="chip"><input type="checkbox" name="g" value="Romance"><span>💘 Romance</span></label>
+          <label class="chip"><input type="checkbox" name="g" value="Animação"><span>🎨 Animação</span></label>
+          <label class="chip"><input type="checkbox" name="g" value="Documentário"><span>🎥 Documentário</span></label>
+          <label class="chip"><input type="checkbox" name="g" value="Suspense"><span>🔪 Suspense</span></label>
+          <label class="chip"><input type="checkbox" name="g" value="Fantasia"><span>🐉 Fantasia</span></label>
+        </div>
+        <div class="counter" id="counter">0 de 5 selecionados</div>
+
+        <div class="field">
+          <input type="text" id="filme" placeholder=" ">
+          <label for="filme">Filme favorito de todos os tempos</label>
+        </div>
+
+        <div class="field">
+          <select id="freq" required>
+            <option value="" hidden></option>
+            <option>Todo dia</option>
+            <option>Algumas vezes por semana</option>
+            <option>Uma vez por semana</option>
+            <option>Algumas vezes por mês</option>
+          </select>
+          <label for="freq">Quanto você assiste?</label>
+          <div class="msg">Selecione uma opção.</div>
+        </div>
+
+        <div class="stars-wrap">
+          <p>Como você avalia o cinema atual?</p>
+          <div class="stars">
+            <input type="radio" name="nota" id="s5" value="5"><label for="s5" title="Excelente">★</label>
+            <input type="radio" name="nota" id="s4" value="4"><label for="s4" title="Muito bom">★</label>
+            <input type="radio" name="nota" id="s3" value="3"><label for="s3" title="Bom">★</label>
+            <input type="radio" name="nota" id="s2" value="2"><label for="s2" title="Regular">★</label>
+            <input type="radio" name="nota" id="s1" value="1"><label for="s1" title="Ruim">★</label>
+          </div>
+          <span class="rate-text" id="rateText"></span>
+        </div>
+      </section>
+
+      <!-- PASSO 3 -->
+      <section class="step">
+        <h2>🔐 Crie seu acesso</h2>
+        <p class="sub">Quase lá! Defina seu usuário e senha.</p>
+
+        <div class="field">
+          <input type="text" id="user" placeholder=" " autocomplete="username" required minlength="3">
+          <label for="user">Nome de usuário</label>
+          <span class="icon ok">✅</span><span class="icon bad">⚠️</span>
+          <div class="msg">Mínimo de 3 caracteres, sem espaços.</div>
+        </div>
+
+        <div class="field">
+          <input type="password" id="senha" placeholder=" " autocomplete="new-password" required>
+          <label for="senha">Senha</label>
+          <button type="button" class="eye" id="eye1" aria-label="Mostrar senha">👁️</button>
+          <div class="msg">A senha precisa ter pelo menos 8 caracteres.</div>
+        </div>
+        <div class="strength"><b id="sbar"></b></div>
+        <div class="strength-label" id="slabel">Digite uma senha</div>
+
+        <div class="field">
+          <input type="password" id="senha2" placeholder=" " autocomplete="new-password" required>
+          <label for="senha2">Confirmar senha</label>
+          <span class="icon ok">✅</span><span class="icon bad">⚠️</span>
+          <div class="msg">As senhas não coincidem.</div>
+        </div>
+
+        <label class="switch"><input type="checkbox" id="news"><span class="track"></span>
+          Quero receber estreias e novidades por e-mail</label>
+        <label class="switch terms" id="terms"><input type="checkbox" id="aceito"><span class="track"></span>
+          <span>Li e aceito os <a href="#" onclick="return false">termos de uso</a></span></label>
+      </section>
+
+      <div class="actions">
+        <button type="button" class="btn ghost" id="prev" style="display:none">← Voltar</button>
+        <button type="button" class="btn primary" id="next">Continuar →</button>
+      </div>
+    </form>
+
+    <!-- SUCESSO -->
+    <div class="success" id="success">
+      <svg class="check" viewBox="0 0 80 80"><circle cx="40" cy="40" r="37"/><path d="M24 41l12 12 21-24"/></svg>
+      <h2 style="margin-top:16px;font-size:24px">Bem-vindo(a), <span id="sNome" style="color:var(--gold)"></span>!</h2>
+      <p class="sub">Sua conta foi criada. Aqui está seu ingresso de membro:</p>
+      <div class="ticket">
+        <small>CINEVERSO • MEMBRO</small>
+        <h3 id="tUser"></h3>
+        <div class="dash"></div>
+        <div class="genres" id="tGenres"></div>
+        <div class="genres" id="tId" style="margin-top:8px;font-size:12px;opacity:.7"></div>
+      </div>
+      <div class="actions" style="max-width:360px;margin:20px auto 0">
+        <button class="btn primary" onclick="location.reload()">Novo cadastro</button>
+      </div>
+    </div>
+
+    <div class="film"></div>
+  </div>
+</div>
+
+<script>
+/* ---------- util ---------- */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+// abre as cortinas
+window.addEventListener('load', () => setTimeout(() => document.body.classList.add('loaded'), 200));
+
+// partículas de fundo
+['🍿','🎬','🎞️','⭐','🎟️'].forEach((e, i) => {
+  for (let k = 0; k < 3; k++) {
+    const p = document.createElement('div');
+    p.className = 'particle'; p.textContent = e;
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = 14 + Math.random() * 16 + 's';
+    p.style.animationDelay = -Math.random() * 20 + 's';
+    p.style.fontSize = 16 + Math.random() * 22 + 'px';
+    document.body.appendChild(p);
+  }
+});
+
+/* ---------- validação ---------- */
+const setState = (input, ok, show = true) => {
+  const f = input.closest('.field');
+  f.classList.remove('valid', 'invalid');
+  if (!show) return ok;
+  f.classList.add(ok ? 'valid' : 'invalid');
+  return ok;
+};
+
+const rules = {
+  nome:  v => v.trim().split(/\s+/).filter(w => w.length > 1).length >= 2,
+  email: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v),
+  nasc:  v => {
+    if (!v) return false;
+    const d = new Date(v), now = new Date();
+    const age = (now - d) / 31557600000;
+    return age >= 12 && age < 120;
+  },
+  tel:   v => v === '' || /^\(\d{2}\) \d{4,5}-\d{4}$/.test(v),
+  user:  v => /^\S{3,}$/.test(v),
+  senha: v => v.length >= 8,
+  senha2:v => v.length > 0 && v === $('#senha').value,
+};
+$('#nasc').max = new Date().toISOString().split('T')[0];
+
+Object.keys(rules).forEach(id => {
+  const el = $('#' + id);
+  el.addEventListener('input', () => {
+    if (id === 'tel') maskPhone(el);
+    const empty = el.value === '' && id === 'tel';
+    setState(el, rules[id](el.value), !empty);
+    if (id === 'senha' && $('#senha2').value) setState($('#senha2'), rules.senha2($('#senha2').value));
+  });
+  el.addEventListener('blur', () => {
+    if (el.value || id !== 'tel') setState(el, rules[id](el.value));
+  });
+});
+
+function maskPhone(el) {
+  let v = el.value.replace(/\D/g, '').slice(0, 11);
+  if (v.length > 10) v = v.replace(/^(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+  else if (v.length > 6) v = v.replace(/^(\d{2})(\d{4})(\d{0,4})/, '($1) $2-$3');
+  else if (v.length > 2) v = v.replace(/^(\d{2})(\d{0,5})/, '($1) $2');
+  else if (v.length) v = '(' + v;
+  el.value = v;
+}
+
+/* ---------- gêneros ---------- */
+const chips = $$('#chips input');
+chips.forEach(c => c.addEventListener('change', () => {
+  const n = chips.filter(x => x.checked).length;
+  if (n > 5) { c.checked = false; return; }
+  const ct = $('#counter');
+  ct.textContent = n + ' de 5 selecionados';
+  ct.classList.toggle('err', false);
+}));
+
+/* ---------- estrelas ---------- */
+const labels = {1:'Ruim 😕',2:'Regular 😐',3:'Bom 🙂',4:'Muito bom 😃',5:'Excelente 🤩'};
+$$('.stars input').forEach(r => r.addEventListener('change', () => $('#rateText').textContent = labels[r.value]));
+
+/* ---------- senha ---------- */
+$('#eye1').addEventListener('click', () => {
+  const s = $('#senha'), show = s.type === 'password';
+  s.type = $('#senha2').type = show ? 'text' : 'password';
+  $('#eye1').textContent = show ? '🙈' : '👁️';
+});
+$('#senha').addEventListener('input', e => {
+  const v = e.target.value;
+  let sc = 0;
+  if (v.length >= 8) sc++;
+  if (/[A-Z]/.test(v) && /[a-z]/.test(v)) sc++;
+  if (/\d/.test(v)) sc++;
+  if (/[^A-Za-z0-9]/.test(v)) sc++;
+  const lv = [['0%','#444','Digite uma senha'],['25%','#ff4d5e','Fraca'],['50%','#ff9f43','Razoável'],['75%','#f5c518','Boa'],['100%','#2ecc71','Excelente 💪']];
+  const [w, c, t] = v ? lv[Math.max(sc,1)] : lv[0];
+  $('#sbar').style.width = w; $('#sbar').style.background = c;
+  $('#slabel').textContent = t; $('#slabel').style.color = v ? c : '';
+});
+
+/* ---------- navegação entre passos ---------- */
+let step = 0;
+const steps = $$('.step'), dots = $$('.dot'), bars = $$('.bar b');
+
+function validateStep(i) {
+  let ok = true;
+  if (i === 0) ['nome','email','nasc','tel'].forEach(id => { if (!setState($('#'+id), rules[id]($('#'+id).value), !(id==='tel' && !$('#tel').value))) ok = false; });
+  if (i === 1) {
+    const n = chips.filter(x => x.checked).length;
+    if (n < 1) { $('#counter').textContent = 'Escolha pelo menos 1 gênero'; $('#counter').classList.add('err'); ok = false; }
+    const f = $('#freq');
+    const fOk = f.value !== '';
+    f.closest('.field').classList.toggle('invalid', !fOk);
+    if (!fOk) ok = false;
+  }
+  if (i === 2) {
+    ['user','senha','senha2'].forEach(id => { if (!setState($('#'+id), rules[id]($('#'+id).value))) ok = false; });
+    const t = $('#terms');
+    t.classList.toggle('invalid', !$('#aceito').checked);
+    if (!$('#aceito').checked) ok = false;
+  }
+  return ok;
+}
+
+function go(n, back = false) {
+  steps[step].classList.remove('active');
+  step = n;
+  steps[step].classList.add('active');
+  steps[step].classList.toggle('back', back);
+  dots.forEach((d, i) => {
+    d.classList.toggle('active', i === step);
+    d.classList.toggle('done', i < step);
+    d.textContent = i < step ? '✓' : i + 1;
+  });
+  bars.forEach((b, i) => b.style.width = i < step ? '100%' : '0');
+  $('#prev').style.display = step ? '' : 'none';
+  $('#next').textContent = step === steps.length - 1 ? '🎬 Criar minha conta' : 'Continuar →';
+}
+
+$('#next').addEventListener('click', () => {
+  if (!validateStep(step)) return;
+  if (step < steps.length - 1) go(step + 1);
+  else finish();
+});
+$('#prev').addEventListener('click', () => go(step - 1, true));
+$('#form').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') { e.preventDefault(); $('#next').click(); } });
+$('#freq').addEventListener('change', e => e.target.closest('.field').classList.remove('invalid'));
+$('#aceito').addEventListener('change', () => $('#terms').classList.remove('invalid'));
+
+/* ---------- finalização ---------- */
+function finish() {
+  const dados = {
+    nome: $('#nome').value.trim(),
+    email: $('#email').value,
+    user: $('#user').value,
+    generos: chips.filter(c => c.checked).map(c => c.value),
+    filme: $('#filme').value,
+    freq: $('#freq').value,
+    nota: ($('input[name=nota]:checked') || {}).value || null,
+    newsletter: $('#news').checked,
+  };
+  console.log('Cadastro:', dados); // aqui você enviaria para o servidor (fetch/POST)
+
+  $('#sNome').textContent = dados.nome.split(' ')[0];
+  $('#tUser').textContent = '@' + dados.user;
+  $('#tGenres').textContent = dados.generos.join(' • ');
+  $('#tId').textContent = 'Nº ' + String(Math.floor(Math.random() * 900000) + 100000);
+
+  $('#form').style.display = 'none';
+  $('#steps').style.display = 'none';
+  document.querySelector('header').style.display = 'none';
+  $('#success').classList.add('show');
+  confetti();
+}
+
+function confetti() {
+  const cores = ['#e50914','#f5c518','#2ecc71','#8e44ff','#ff7eb6','#fff'];
+  for (let i = 0; i < 90; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = cores[i % cores.length];
+    c.style.animationDuration = 2 + Math.random() * 2.5 + 's';
+    c.style.animationDelay = Math.random() * .8 + 's';
+    c.style.borderRadius = Math.random() > .5 ? '50%' : '2px';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 5500);
+  }
+}
+</script>
+</body>
+</html>
