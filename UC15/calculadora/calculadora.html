@@ -4,16 +4,30 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Calculadora</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <h1>Calculadora</h1>
-    N1: <input type="number" id="n1"><br>
-    N2: <input type="number" id="n2"><br>
-    Resultado: <input id="resultado"><br>
-    <button type="button" onclick="multiplicar()">*</button>
-    <button type="button">-</button>
-    <button type="button">/</button>
-    <button type="button">+</button>
+    
+    <div class="calculadora">
+        <div class="valores">
+            <label for="n1">N1:</label>
+            <input type="number" id="n1">
+
+            <label for="n2">N2:</label>
+            <input type="number" id="n2">
+
+            <label for="resultado">Resultado:</label>
+            <input id="resultado" readonly>
+        </div>
+
+        <div class="botoes">
+            <button type="button" onclick="multiplicar()">*</button>
+            <button type="button" onclick="dividir()">/</button>
+            <button type="button" onclick="somar()">+</button>
+            <button type="button" onclick="subtrair()">-</button>
+        </div>
+    </div>
 
     <script src="calculadora.js"></script>
 </body>

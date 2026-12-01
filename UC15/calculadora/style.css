@@ -1,0 +1,138 @@
+:root {
+    --bg-fundo: #0f172a;
+    --bg-cartao: #1e293b;
+    --bg-input: #0f172a;
+    --texto-principal: #f8fafc;
+    --texto-secundario: #94a3b8;
+    --cor-destaque: #3b82f6;
+    --cor-destaque-hover: #2563eb;
+    --cor-resultado: #10b981;
+    --borda: #334155;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    background-color: var(--bg-fundo);
+    color: var(--texto-principal);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+h1 {
+    font-size: 1.8rem;
+    margin-bottom: 20px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+/* Cartão principal que coloca valores e botões lado a lado */
+.calculadora {
+    background-color: var(--bg-cartao);
+    padding: 24px;
+    border-radius: 16px;
+    border: 1px solid var(--borda);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    display: flex;
+    gap: 20px;
+    align-items: stretch;
+}
+
+/* Coluna da esquerda: Inputs */
+.valores {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.valores label {
+    font-size: 0.9rem;
+    color: var(--texto-secundario);
+    margin-bottom: 4px;
+    font-weight: 500;
+}
+
+input {
+    width: 220px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    background-color: var(--bg-input);
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    color: var(--texto-principal);
+    font-size: 1.1rem;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+input:last-child {
+    margin-bottom: 0;
+}
+
+input:focus {
+    border-color: var(--cor-destaque);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+}
+
+#resultado {
+    background-color: rgba(16, 185, 129, 0.1);
+    border-color: var(--cor-resultado);
+    color: var(--cor-resultado);
+    font-weight: bold;
+    font-size: 1.25rem;
+    text-align: center;
+    pointer-events: none;
+}
+
+/* Coluna da direita: Botões empilhados na lateral */
+.botoes {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 22px; /* Alinha o primeiro botão com o topo do primeiro input */
+}
+
+button {
+    width: 56px;
+    flex: 1; /* Faz os 4 botões dividirem igualmente a altura dos campos */
+    background-color: var(--cor-destaque);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 1.3rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+}
+
+button:hover {
+    transform: translateX(2px); // Desloca o botão para a direita ao passar o mouse
+}
+
+button:active {
+    transform: translateX(0); // Remove o deslocamento ao clicar
+}
+
+/* Cores individuais por operação */
+button[onclick="multiplicar()"] { background-color: #8b5cf6; }
+button[onclick="multiplicar()"]:hover { background-color: #7c3aed; }
+
+button[onclick="dividir()"] { background-color: #ec4899; }
+button[onclick="dividir()"]:hover { background-color: #db2777; }
+
+button[onclick="somar()"] { background-color: #10b981; }
+button[onclick="somar()"]:hover { background-color: #059669; }
+
+button[onclick="subtrair()"] { background-color: #f59e0b; }
+button[onclick="subtrair()"]:hover { background-color: #d97706; }
