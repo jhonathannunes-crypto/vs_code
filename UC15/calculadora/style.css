@@ -117,11 +117,11 @@ button {
 }
 
 button:hover {
-    transform: translateX(2px); // Desloca o botão para a direita ao passar o mouse
+    transform: translateX(2px);
 }
 
 button:active {
-    transform: translateX(0); // Remove o deslocamento ao clicar
+    transform: translateX(0); 
 }
 
 /* Cores individuais por operação */
